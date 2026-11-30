@@ -1,32 +1,32 @@
 import {useId, useState, type FormEvent} from "react";
 import {useApp} from "../../hooks/useApp";
-import {FREQUENCY, PRIORITY, type Expense, type Frequency, type Priority} from "../../types/types";
+import {PERIODS, PRIORITY, type Expense, type Period, type Priority} from "../../types/types";
 import {createExpense} from "../../utils/creators";
-import {FREQUENCY_LABELS, PRIORITY_LABELS} from "../../utils/format";
-import {isFrequency, isPriority} from "../../utils/guards";
+import {PERIOD_NAMES, PRIORITY_LABELS} from "../../utils/format";
+import {isPeriod, isPriority} from "../../utils/guards";
+import {formatMonth} from "../../utils/months";
 
 interface ExpenseFormProps {
     userId: string
+    month: string
     // when passed, the form edits this expense instead of adding a new one
     expense?: Expense
     onDone?: () => void
 }
 
-type FormField = "title" | "amount" | "priority" | "frequency" | "date"
+type FormField = "title" | "amount" | "priority" | "count"
 type FormErrors = Partial<Record<FormField, string>>
 
-// en-CA formats dates as YYYY-MM-DD, which is what a date input expects
-function getToday(): string {
-    return new Date().toLocaleDateString("en-CA")
-}
-export function ExpenseForm({userId, expense, onDone}: ExpenseFormProps) {
+const DEFAULT_PERIOD: Period = "monthly"
+
+export function ExpenseForm({userId, month, expense, onDone}: ExpenseFormProps) {
     const {dispatch} = useApp()
 
     const [title, setTitle] = useState(expense?.title ?? "")
     const [amount, setAmount] = useState(expense ? String(expense.amount) : "")
     const [priority, setPriority] = useState<Priority | "">(expense?.priority ?? "")
-    const [frequency, setFrequency] = useState<Frequency | "">(expense?.frequency ?? "")
-    const [date, setDate] = useState(expense?.date ?? getToday())
+    const [count, setCount] = useState(expense ? String(expense.count) : "1")
+    const [period, setPeriod] = useState<Period>(expense?.period ?? DEFAULT_PERIOD)
     const [category, setCategory] = useState(expense?.category ?? "")
     const [note, setNote] = useState(expense?.note ?? "")
     const [errors, setErrors] = useState<FormErrors>({})
@@ -40,16 +40,16 @@ export function ExpenseForm({userId, expense, onDone}: ExpenseFormProps) {
         const trimmedCategory = category.trim()
         const trimmedNote = note.trim()
         const amountNumber = Number(amount)
+        const countNumber = Number(count)
         const newErrors: FormErrors = {}
 
         if (!trimmedTitle) newErrors.title = "Title is required"
         if (!amountNumber || amountNumber <= 0) newErrors.amount = "Amount must be greater than 0"
         if (!priority) newErrors.priority = "Please select a priority"
-        if (!frequency) newErrors.frequency = "Please select a frequency"
-        if (!date) newErrors.date = "Please select a date"
+        if (!Number.isInteger(countNumber) || countNumber < 1) newErrors.count = "Enter a whole number of 1 or more"
 
         setErrors(newErrors)
-        if (!priority || !frequency || Object.keys(newErrors).length > 0) {
+        if (!priority || Object.keys(newErrors).length > 0) {
             return
         }
 
@@ -57,8 +57,10 @@ export function ExpenseForm({userId, expense, onDone}: ExpenseFormProps) {
             title: trimmedTitle,
             amount: amountNumber,
             priority,
-            frequency,
-            date,
+            count: countNumber,
+            period,
+            // do not change month when edit an expense
+            month: expense?.month ?? month,
             userId,
             category: trimmedCategory || undefined,
             note: trimmedNote || undefined,
@@ -71,8 +73,8 @@ export function ExpenseForm({userId, expense, onDone}: ExpenseFormProps) {
             setTitle("")
             setAmount("")
             setPriority("")
-            setFrequency("")
-            setDate(getToday())
+            setCount("1")
+            setPeriod(DEFAULT_PERIOD)
             setCategory("")
             setNote("")
         }
@@ -82,6 +84,8 @@ export function ExpenseForm({userId, expense, onDone}: ExpenseFormProps) {
 
     return (
         <form onSubmit={handleSubmit} className="form" noValidate>
+            {!expense && <p className="muted form-hint">Adding to {formatMonth(month)}</p>}
+
             <label htmlFor={`${id}-title`}>Title</label>
             <input
                 id={`${id}-title`}
@@ -91,10 +95,11 @@ export function ExpenseForm({userId, expense, onDone}: ExpenseFormProps) {
             />
             {errors.title && <p className="error">{errors.title}</p>}
 
-            <label htmlFor={`${id}-amount`}>Amount</label>
+            <label htmlFor={`${id}-amount`}>Amount (each time)</label>
             <input
                 id={`${id}-amount`}
                 type="number"
+                min="0"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
             />
@@ -118,32 +123,33 @@ export function ExpenseForm({userId, expense, onDone}: ExpenseFormProps) {
             </select>
             {errors.priority && <p className="error">{errors.priority}</p>}
 
-            <label htmlFor={`${id}-frequency`}>Frequency</label>
-            <select
-                id={`${id}-frequency`}
-                value={frequency}
-                onChange={(e) => {
-                    const value = e.target.value
-                    setFrequency(isFrequency(value) ? value : "")
-                }}
-            >
-                <option value="">Select frequency</option>
-                {FREQUENCY.map(f => (
-                    <option key={f} value={f}>
-                        {FREQUENCY_LABELS[f]}
-                    </option>
-                ))}
-            </select>
-            {errors.frequency && <p className="error">{errors.frequency}</p>}
-
-            <label htmlFor={`${id}-date`}>Start date</label>
-            <input
-                id={`${id}-date`}
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-            />
-            {errors.date && <p className="error">{errors.date}</p>}
+            <label htmlFor={`${id}-count`}>How often</label>
+            <div className="frequency-row">
+                <input
+                    id={`${id}-count`}
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={count}
+                    onChange={(e) => setCount(e.target.value)}
+                />
+                <span className="muted">times per</span>
+                <select
+                    aria-label="Period"
+                    value={period}
+                    onChange={(e) => {
+                        const value = e.target.value
+                        setPeriod(isPeriod(value) ? value : DEFAULT_PERIOD)
+                    }}
+                >
+                    {PERIODS.map(p => (
+                        <option key={p} value={p}>
+                            {PERIOD_NAMES[p]}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            {errors.count && <p className="error">{errors.count}</p>}
 
             <label htmlFor={`${id}-category`}>Category (optional)</label>
             <input

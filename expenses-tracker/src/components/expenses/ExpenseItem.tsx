@@ -5,11 +5,13 @@ import {PriorityBadge} from "../ui/PriorityBadge";
 
 interface ExpenseItemProps {
     expense: Expense
+    onEdit: () => void
+    onDelete: () => void
 }
 
-export function ExpenseItem({expense}: ExpenseItemProps) {
+export function ExpenseItem({expense, onEdit, onDelete}: ExpenseItemProps) {
     return (
-        <li className="expense-item" data-id={expense.id}>
+        <li className="expense-item">
             <div className="expense-details">
                 <div className="expense-title">
                     <strong>{expense.title}</strong>
@@ -31,8 +33,8 @@ export function ExpenseItem({expense}: ExpenseItemProps) {
             </div>
 
             <div className="actions">
-                <button type="button" data-action="edit">Edit</button>
-                <button type="button" data-action="delete" className="btn-danger">Delete</button>
+                <button type="button" onClick={onEdit}>Edit</button>
+                <button type="button" className="btn-danger" onClick={onDelete}>Delete</button>
             </div>
         </li>
     )

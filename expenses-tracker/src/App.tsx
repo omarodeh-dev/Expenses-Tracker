@@ -1,8 +1,8 @@
-import { ExpenseForm } from "./componenets/expenses/ExpenseForm";
-import { ExpenseList } from "./componenets/expenses/ExpenseList";
-import { Summary } from "./componenets/summary/Summary";
-import { UserForm } from "./componenets/users/UserForm";
-import { UserList } from "./componenets/users/UserList";
+import { ExpenseForm } from "./components/expenses/ExpenseForm";
+import { ExpenseList } from "./components/expenses/ExpenseList";
+import { Summary } from "./components/summary/Summary";
+import { UserForm } from "./components/users/UserForm";
+import { UserList } from "./components/users/UserList";
 import { useApp } from "./hooks/useApp";
 
 

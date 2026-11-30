@@ -1,5 +1,6 @@
 import type {AppState, Expense, User} from "../types/types";
-import {isFrequency, isPriority} from "./guards";
+import {isFrequency, isPeriod, isPriority} from "./guards";
+import {isMonth} from "./months";
 
 
 export const STORAGE_KEY = "expenses-tracker:state";
@@ -24,17 +25,36 @@ function isUser(value: unknown): value is User {
         && isFrequency(value.salaryPeriod);
 }
 
-function isExpense(value: unknown): value is Expense {
-    return isRecord(value)
-        && typeof value.id === "string"
-        && typeof value.title === "string"
-        && isValidNumber(value.amount)
-        && isPriority(value.priority)
-        && isFrequency(value.frequency)
-        && typeof value.date === "string"
-        && typeof value.userId === "string"
-        && (value.category === undefined || typeof value.category === "string")
-        && (value.note === undefined || typeof value.note === "string");
+function isCount(value: unknown): value is number {
+    return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
+
+function toExpense(value: unknown): Expense | null {
+    if (!isRecord(value)) return null;
+
+    const month = isMonth(value.month)
+        ? value.month
+        : typeof value.date === "string" ? value.date.slice(0, 7) : undefined;
+    const period = isPeriod(value.period) ? value.period : value.frequency;
+    const count = value.count === undefined ? 1 : value.count;
+
+    const {id, title, amount, priority, userId, category, note} = value;
+
+    if (typeof id !== "string"
+        || typeof title !== "string"
+        || !isValidNumber(amount)
+        || !isPriority(priority)
+        || !isPeriod(period)
+        || !isCount(count)
+        || !isMonth(month)
+        || typeof userId !== "string"
+        || (category !== undefined && typeof category !== "string")
+        || (note !== undefined && typeof note !== "string")) {
+        return null;
+    }
+
+    return {id, title, amount, priority, count, period, month, userId, category, note};
 }
 
 
@@ -57,7 +77,9 @@ export function parseStoredState(raw: string | null): AppState | null {
 
     const validUsers = users.filter(isUser);
     const userIds = new Set(validUsers.map(user => user.id));
-    const validExpenses = expenses.filter(isExpense).filter(expense => userIds.has(expense.userId));
+    const validExpenses = expenses
+        .map(toExpense)
+        .filter((expense): expense is Expense => expense !== null && userIds.has(expense.userId));
 
     return {
         users: validUsers,
