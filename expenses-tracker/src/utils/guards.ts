@@ -1,7 +1,11 @@
-import {FREQUENCY, PRIORITY, SORT_OPTIONS, type Frequency, type Priority, type SortOption} from "../types/types.ts";
+import {FREQUENCY, PERIODS, PRIORITY, SORT_OPTIONS, type Frequency, type Period, type Priority, type SortOption} from "../types/types.ts";
 
 export function isFrequency(value: unknown): value is Frequency {
     return FREQUENCY.some((freq) => freq === value);
+}
+
+export function isPeriod(value: unknown): value is Period {
+    return PERIODS.some((period) => period === value);
 }
 
 export function isPriority(value: unknown): value is Priority {

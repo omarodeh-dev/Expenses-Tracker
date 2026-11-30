@@ -1,14 +1,12 @@
-import { PRIORITY, type Frequency, type PriorityTotals } from "../../types/types";
-import { monthlyToPeriod } from "../../utils/calculations";
-import { formatMoney, PERIOD_UNITS } from "../../utils/format";
+import { PRIORITY, type PriorityTotals } from "../../types/types";
+import { formatMoney } from "../../utils/format";
 import { PriorityBadge } from "../ui/PriorityBadge";
 
 interface PriorityBreakdownProps {
     byPriority : PriorityTotals
-    period : Frequency
 }
 
-export function PriorityBreakdown({byPriority , period} : PriorityBreakdownProps) {
+export function PriorityBreakdown({byPriority} : PriorityBreakdownProps) {
     const total = PRIORITY.reduce((sum, p) => sum + byPriority[p], 0)
 
     return (
@@ -20,7 +18,7 @@ export function PriorityBreakdown({byPriority , period} : PriorityBreakdownProps
                     <li key={p} className="priority-item">
                         <PriorityBadge priority={p} />
                         <span className="priority-amount">
-                            {formatMoney(monthlyToPeriod(byPriority[p], period))} {PERIOD_UNITS[period]}
+                            {formatMoney(byPriority[p])}
                         </span>
                         <span className="muted">{share}%</span>
                         <span className={`meter meter-${p}`} aria-hidden="true">

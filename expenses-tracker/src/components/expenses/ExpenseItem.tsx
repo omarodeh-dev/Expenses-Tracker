@@ -1,6 +1,6 @@
 import type {Expense} from "../../types/types";
-import {toMonthly} from "../../utils/calculations";
-import {formatDate, formatMoney, PERIOD_UNITS} from "../../utils/format";
+import {getExpenseCost} from "../../utils/calculations";
+import {formatMoney, formatTimes, PERIOD_NAMES} from "../../utils/format";
 import {PriorityBadge} from "../ui/PriorityBadge";
 
 interface ExpenseItemProps {
@@ -18,15 +18,11 @@ export function ExpenseItem({expense, onEdit, onDelete}: ExpenseItemProps) {
                     <PriorityBadge priority={expense.priority} />
                 </div>
                 <div className="expense-amount">
-                    {formatMoney(expense.amount)} {PERIOD_UNITS[expense.frequency]}
-                    {expense.frequency === "yearly" && (
-                        <span className="muted">
-                            {" "}({formatMoney(toMonthly(expense.amount, expense.frequency))} {PERIOD_UNITS.monthly})
-                        </span>
-                    )}
+                    {formatMoney(getExpenseCost(expense))}
+                    <span className="muted"> this month</span>
                 </div>
                 <div className="muted">
-                    Starts {formatDate(expense.date)}
+                    {formatMoney(expense.amount)}, {formatTimes(expense.count)} per {PERIOD_NAMES[expense.period]}
                     {expense.category && ` · ${expense.category}`}
                 </div>
                 {expense.note && <div className="muted">{expense.note}</div>}

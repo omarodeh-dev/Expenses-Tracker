@@ -21,7 +21,7 @@ export function UserList() {
     }
 
     return (
-        <ul className="user-list">
+        <ul className="user-list scroll-area">
             {users.map((user) => {
                 const isSelected = user.id === selectedUserId
                 const itemClass = isSelected ? "user-item selected" : "user-item"

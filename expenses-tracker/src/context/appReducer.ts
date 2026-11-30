@@ -8,7 +8,6 @@ export type Action =
     | { type: "DELETE_EXPENSE"; payload: {id:string} }
     | { type: "UPDATE_USER"; payload: User }
     | { type: "UPDATE_EXPENSE"; payload: Expense }
-    // replaces the whole state, used when another tab changes localStorage
     | { type: "HYDRATE"; payload: AppState };
 
 

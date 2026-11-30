@@ -136,6 +136,39 @@ h3 {
   .panel-wide {
     grid-column: 1 / -1;
   }
+
+  /*
+    A list panel takes the height of the form next to it:
+    height: 0 stops it from making the row taller, and min-height: 100%
+    fills the row the form created. A long list then scrolls inside it.
+  */
+  .panel-scroll {
+    align-self: stretch;
+    height: 0;
+    min-height: 100%;
+  }
+}
+
+.panel-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+/* the part of a list panel below its title (e.g. filters + list) */
+.list-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* room so focus outlines and the selected border aren't cut off at the edges */
+  margin: -4px;
+  padding: 4px;
 }
 
 /* Controls */
@@ -278,6 +311,34 @@ button.btn-danger:hover:not(:disabled) {
   margin-top: 0.25rem;
 }
 
+.form-hint {
+  margin: 0;
+}
+
+.form-hint + label {
+  margin-top: 0.5rem;
+}
+
+.frequency-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.frequency-row input {
+  width: 5rem;
+  flex: none;
+}
+
+.frequency-row span {
+  white-space: nowrap;
+}
+
+.frequency-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .error {
   margin: 0;
   font-size: 0.8125rem;
@@ -357,6 +418,7 @@ button.btn-danger:hover:not(:disabled) {
   border-radius: var(--radius-md);
 }
 
+
 .user-item.selected {
   border-color: var(--accent);
   background-color: var(--accent-soft);
@@ -382,34 +444,89 @@ button.btn-danger:hover:not(:disabled) {
 
 /* Summary */
 
-.toggle {
+.panel-header {
   display: flex;
-  width: fit-content;
-  max-width: 100%;
-  gap: 0.125rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.panel-header h2 {
+  margin: 0;
+}
+
+.month-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.month-picker input {
+  width: auto;
+}
+
+.month-picker button[aria-label] {
+  min-width: 2.25rem;
+  padding-inline: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.period-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.segmented {
+  display: flex;
+  gap: 0.125rem;
   padding: 0.1875rem;
   border-radius: var(--radius-md);
   background-color: #eceef2;
 }
 
-.toggle button {
-  flex: 1 1 auto;
+.segmented button {
   border-color: transparent;
   color: var(--text-muted);
   background-color: transparent;
 }
 
-.toggle button:hover:not(:disabled) {
+.segmented button:hover:not([aria-pressed="true"]) {
   border-color: transparent;
   color: var(--text);
   background-color: rgb(255 255 255 / 55%);
 }
 
-.toggle button:disabled {
+.segmented button[aria-pressed="true"] {
   color: var(--text);
   background-color: var(--surface);
   box-shadow: 0 1px 2px rgb(27 33 48 / 12%);
+}
+
+.range-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.range-inputs label {
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+.range-inputs input {
+  width: auto;
+}
+
+.period-text {
+  margin: 0 0 0.75rem;
 }
 
 .cards {
@@ -428,8 +545,7 @@ button.btn-danger:hover:not(:disabled) {
   background-color: var(--surface-muted);
 }
 
-.card-label,
-.card-unit {
+.card-label {
   font-size: 0.8125rem;
   color: var(--text-muted);
 }

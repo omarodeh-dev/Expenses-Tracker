@@ -1,7 +1,7 @@
 import {useId} from "react";
-import {FREQUENCY, PRIORITY, SORT_OPTIONS, type ExpenseFilter} from "../../types/types";
+import {PERIODS, PRIORITY, SORT_OPTIONS, type ExpenseFilter} from "../../types/types";
 import {FREQUENCY_LABELS, PRIORITY_LABELS, SORT_LABELS} from "../../utils/format";
-import {isFrequency, isPriority, isSortOption} from "../../utils/guards";
+import {isPeriod, isPriority, isSortOption} from "../../utils/guards";
 
 interface ExpenseFilterBarProps {
     filters: ExpenseFilter
@@ -29,17 +29,17 @@ export function ExpenseFilterBar({filters , onChange} : ExpenseFilterBarProps) {
                     </option>
                 ))}
             </select>
-            <label htmlFor={`${id}-frequency`}>Frequency</label>
+            <label htmlFor={`${id}-period`}>Frequency</label>
             <select
-            id={`${id}-frequency`}
-            value={filters.frequency}
+            id={`${id}-period`}
+            value={filters.period}
             onChange={(e) => {
                 const value = e.target.value
-                onChange({...filters, frequency: value === "all" || isFrequency(value) ? value : "all"})
+                onChange({...filters, period: value === "all" || isPeriod(value) ? value : "all"})
             }}
             >
                 <option value="all">All</option>
-                {FREQUENCY.map(f => (
+                {PERIODS.map(f => (
                     <option key={f} value={f}>
                         {FREQUENCY_LABELS[f]}
                     </option>
